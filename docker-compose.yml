@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: pae-db
+    environment:
+      POSTGRES_DB: ${DATABASE_URL##*/}
+      POSTGRES_USER: pae_user
+      POSTGRES_PASSWORD: pae_password
+    volumes:
+      - pae-db-data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pae_user']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pae-network
+
+  # Redis Cache (Optional)
+  cache:
+    image: redis:7-alpine
+    container_name: pae-cache
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pae-network
+    profiles:
+      - with-cache
+
+  # Main API Application
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pae-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://pae_user:pae_password@db:5432/pae_db
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      GOOGLE_DRIVE_API_KEY: ${GOOGLE_DRIVE_API_KEY}
+      GOOGLE_DRIVE_FOLDER_ID: ${GOOGLE_DRIVE_FOLDER_ID}
+      API_KEY: ${API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      DEFAULT_DISCOUNT_MARGIN: ${DEFAULT_DISCOUNT_MARGIN:-15}
+      MAX_DISCOUNT_MARGIN: ${MAX_DISCOUNT_MARGIN:-30}
+      ADMIN_APPROVAL_THRESHOLD: ${ADMIN_APPROVAL_THRESHOLD:-20}
+      BITRIX24_ENABLED: ${BITRIX24_ENABLED:-true}
+      BITRIX24_WEBHOOK_URL: ${BITRIX24_WEBHOOK_URL}
+      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      REDIS_URL: ${REDIS_ENABLED:-false}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/app/src:delegated
+      - /app/node_modules
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'curl',
+          '-f',
+          'http://localhost:3000/health',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - pae-network
+    restart: unless-stopped
+
+  # Optional: Web UI (Future)
+  # ui:
+  #   build:
+  #     context: ./packages/ui
+  #     dockerfile: Dockerfile
+  #   container_name: pae-ui
+  #   depends_on:
+  #     - api
+  #   ports:
+  #     - "5173:5173"
+  #   environment:
+  #     VITE_API_URL: http://api:3000
+  #   networks:
+  #     - pae-network
+  #   restart: unless-stopped
+
+volumes:
+  pae-db-data:
+
+networks:
+  pae-network:
+    driver: bridge

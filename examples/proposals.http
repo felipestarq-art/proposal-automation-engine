@@ -1,0 +1,372 @@
+### Proposal Automation Engine - HTTP Request Examples
+### Use with REST Client (VS Code) or Postman
+
+@baseUrl = http://localhost:3000
+@apiKey = your_api_key_here
+
+### ======================================
+### HEALTH CHECK
+### ======================================
+
+### Health Check
+GET {{baseUrl}}/health
+
+### ======================================
+### CONFIGURATION
+### ======================================
+
+### Get Current Configuration
+GET {{baseUrl}}/api/config
+
+### ======================================
+### DISCOUNT RULES
+### ======================================
+
+### List All Discount Rules
+GET {{baseUrl}}/api/rules
+Authorization: Bearer {{apiKey}}
+
+### Get Specific Rule
+GET {{baseUrl}}/api/rules/rule_volume_discount
+Authorization: Bearer {{apiKey}}
+
+### Get Customer Segment Rule
+GET {{baseUrl}}/api/rules/rule_customer_segment
+Authorization: Bearer {{apiKey}}
+
+### Get Category Discount Rule
+GET {{baseUrl}}/api/rules/rule_category_discount
+Authorization: Bearer {{apiKey}}
+
+### ======================================
+### BASIC PROPOSAL SCENARIOS
+### ======================================
+
+### Scenario 1: Simple Proposal - No Discount
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_001",
+  "customer": {
+    "id": "cust_001",
+    "name": "Small Startup LLC",
+    "segment": "small",
+    "region": "northeast"
+  },
+  "items": [
+    {
+      "productId": "prod_001",
+      "description": "Basic Consulting Package",
+      "quantity": 1,
+      "unitPrice": 2000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 0,
+  "metadata": {
+    "salesmanId": "user_001",
+    "campaignId": "campaign_q1_2024"
+  }
+}
+
+### Scenario 2: Proposal with Requested Discount (Safe)
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_002",
+  "customer": {
+    "id": "cust_002",
+    "name": "Tech Solutions Inc",
+    "segment": "medium",
+    "region": "south"
+  },
+  "items": [
+    {
+      "productId": "prod_002",
+      "description": "Full-Stack Development",
+      "quantity": 1,
+      "unitPrice": 10000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 5.0,
+  "metadata": {
+    "salesmanId": "user_002"
+  }
+}
+
+### Scenario 3: Large Enterprise Deal (Multiple Rules Apply)
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_003",
+  "customer": {
+    "id": "cust_003",
+    "name": "Global Manufacturing Corp",
+    "segment": "enterprise",
+    "region": "center"
+  },
+  "items": [
+    {
+      "productId": "prod_003",
+      "description": "Strategic Consulting",
+      "quantity": 1,
+      "unitPrice": 50000.00,
+      "category": "consulting"
+    },
+    {
+      "productId": "prod_004",
+      "description": "Implementation Services",
+      "quantity": 1,
+      "unitPrice": 30000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 8.0,
+  "metadata": {
+    "salesmanId": "user_003",
+    "accountExecutive": "exec_001"
+  }
+}
+
+### Scenario 4: High Volume Order (Volume Discount Applies)
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_004",
+  "customer": {
+    "id": "cust_004",
+    "name": "Retail Distribution Network",
+    "segment": "large",
+    "region": "northeast"
+  },
+  "items": [
+    {
+      "productId": "prod_005",
+      "description": "Bulk License Package",
+      "quantity": 500,
+      "unitPrice": 50.00,
+      "category": "products"
+    }
+  ],
+  "requestedDiscountPercent": 0,
+  "metadata": {
+    "salesmanId": "user_004",
+    "orderType": "bulk_purchase"
+  }
+}
+
+### Scenario 5: Request Higher Discount (Requires Approval)
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_005",
+  "customer": {
+    "id": "cust_005",
+    "name": "Mid-Market Solutions",
+    "segment": "medium",
+    "region": "south"
+  },
+  "items": [
+    {
+      "productId": "prod_006",
+      "description": "Enterprise Platform Setup",
+      "quantity": 1,
+      "unitPrice": 25000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 22.0,
+  "metadata": {
+    "salesmanId": "user_005",
+    "reason": "Competing with alternative vendor"
+  }
+}
+
+### Scenario 6: Multiple Line Items with Different Categories
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_006",
+  "customer": {
+    "id": "cust_006",
+    "name": "Multi-Division Corp",
+    "segment": "large",
+    "region": "center"
+  },
+  "items": [
+    {
+      "productId": "prod_007",
+      "description": "Software Licenses",
+      "quantity": 100,
+      "unitPrice": 200.00,
+      "category": "products"
+    },
+    {
+      "productId": "prod_008",
+      "description": "Implementation Services",
+      "quantity": 2,
+      "unitPrice": 5000.00,
+      "category": "services"
+    },
+    {
+      "productId": "prod_009",
+      "description": "Strategic Advisory",
+      "quantity": 1,
+      "unitPrice": 15000.00,
+      "category": "consulting"
+    }
+  ],
+  "requestedDiscountPercent": 10.0,
+  "metadata": {
+    "salesmanId": "user_006",
+    "partnershipStatus": "gold_partner"
+  }
+}
+
+### ======================================
+### ERROR SCENARIOS
+### ======================================
+
+### Invalid Discount (Exceeds Range)
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_err_001",
+  "customer": {
+    "id": "cust_err_001",
+    "name": "Error Test Company",
+    "segment": "small",
+    "region": "northeast"
+  },
+  "items": [
+    {
+      "productId": "prod_err_001",
+      "description": "Test Product",
+      "quantity": 1,
+      "unitPrice": 1000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 150
+}
+
+### Missing Required Customer Field
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_err_002",
+  "customer": {
+    "id": "cust_err_002",
+    "name": "Error Test Company 2",
+    "segment": "invalid_segment",
+    "region": "northeast"
+  },
+  "items": [
+    {
+      "productId": "prod_err_002",
+      "description": "Test Product",
+      "quantity": 1,
+      "unitPrice": 1000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 5
+}
+
+### Empty Items Array
+POST {{baseUrl}}/api/proposals/create
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "deal_err_003",
+  "customer": {
+    "id": "cust_err_003",
+    "name": "Error Test Company 3",
+    "segment": "small",
+    "region": "northeast"
+  },
+  "items": [],
+  "requestedDiscountPercent": 5
+}
+
+### ======================================
+### WEBHOOK TEST SCENARIOS
+### ======================================
+
+### Bitrix24 Webhook Simulation
+POST {{baseUrl}}/api/webhooks/bitrix24
+Content-Type: application/x-www-form-urlencoded
+Authorization: Bearer {{apiKey}}
+
+event=ONDEALSAVED&deal_id=12345&deal_title=New%20Project&contact_name=John%20Doe&deal_sum=50000&stage_id=NEW
+
+### Generic Webhook with Signature
+POST {{baseUrl}}/api/webhooks/generic
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+  "crmId": "webhook_deal_001",
+  "customer": {
+    "id": "webhook_cust_001",
+    "name": "Webhook Test Company",
+    "segment": "medium",
+    "region": "northeast"
+  },
+  "items": [
+    {
+      "productId": "prod_webhook_001",
+      "description": "Webhook Test Product",
+      "quantity": 1,
+      "unitPrice": 5000.00,
+      "category": "services"
+    }
+  ],
+  "requestedDiscountPercent": 10
+}
+
+### ======================================
+### NOTES
+### ======================================
+
+### To run these requests:
+### 1. Install VS Code REST Client extension
+### 2. Update @apiKey variable with your actual API key
+### 3. Ensure local server is running (npm run dev or docker-compose up)
+### 4. Click "Send Request" above each request
+
+### Response Examples:
+### ✅ Success (201 Created):
+###   - proposalId: Unique proposal identifier
+###   - status: "approved" or "pending_approval"
+###   - discountApplied: Final discount percentage
+###   - marginImpact: "safe" | "warning" | "critical"
+###   - approvalRequired: Boolean
+
+### ❌ Error (400 Bad Request):
+###   - error: Error type
+###   - details: Array of validation errors
+###   - message: Human-readable error message
+
+### Environment Variables (if testing locally):
+### API_KEY=dev-api-key-123
+### LOG_LEVEL=debug
+### NODE_ENV=development

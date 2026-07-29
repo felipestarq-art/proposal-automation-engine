@@ -1,0 +1,179 @@
+{
+  "webhooks": [
+    {
+      "name": "Bitrix24 - New Deal",
+      "description": "Sample webhook payload from Bitrix24 when a new deal is created",
+      "payload": {
+        "event": "ONDEALSAVED",
+        "event_type": "DEAL",
+        "event_token": "webhook_token_123",
+        "deal_id": "12345",
+        "deal_title": "Enterprise Software Implementation",
+        "deal_sum": "150000",
+        "deal_currency": "USD",
+        "contact_id": "789",
+        "contact_name": "John Thompson",
+        "contact_phone": "+1-555-0123",
+        "company_id": "456",
+        "company_name": "Global Manufacturing Corp",
+        "stage_id": "NEW",
+        "created_time": "2024-01-15T10:30:00Z",
+        "products": [
+          {
+            "id": "prod_001",
+            "name": "Enterprise License",
+            "quantity": 1,
+            "price": "100000"
+          },
+          {
+            "id": "svc_001",
+            "name": "Implementation Services",
+            "quantity": 50,
+            "price": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Generic Webhook - Proposal Request",
+      "description": "Standard JSON payload for proposal creation",
+      "payload": {
+        "crmId": "deal_12345",
+        "customer": {
+          "id": "cust_001",
+          "name": "Acme Corporation",
+          "segment": "large",
+          "region": "northeast",
+          "riskRating": "low"
+        },
+        "items": [
+          {
+            "productId": "prod_enterprise_suite",
+            "description": "Enterprise Software Suite - Annual License",
+            "quantity": 1,
+            "unitPrice": 50000.0,
+            "category": "products"
+          },
+          {
+            "productId": "svc_implementation",
+            "description": "Implementation & Deployment Services",
+            "quantity": 30,
+            "unitPrice": 250.0,
+            "category": "services"
+          },
+          {
+            "productId": "svc_training",
+            "description": "User Training Program",
+            "quantity": 1,
+            "unitPrice": 10000.0,
+            "category": "services"
+          }
+        ],
+        "requestedDiscountPercent": 8.5,
+        "metadata": {
+          "salesmanId": "user_42",
+          "campaignId": "campaign_q1_2024",
+          "opportunityId": "opp_001",
+          "region": "northeast",
+          "expectedCloseDate": "2024-02-28"
+        }
+      }
+    },
+    {
+      "name": "High Volume Order",
+      "description": "Large volume order with automatic discount eligibility",
+      "payload": {
+        "crmId": "deal_bulk_001",
+        "customer": {
+          "id": "cust_retail_002",
+          "name": "National Retail Distribution",
+          "segment": "enterprise",
+          "region": "center"
+        },
+        "items": [
+          {
+            "productId": "prod_license_bulk",
+            "description": "Software License Pack (100-unit)",
+            "quantity": 50,
+            "unitPrice": 200.0,
+            "category": "products"
+          }
+        ],
+        "requestedDiscountPercent": 0,
+        "metadata": {
+          "salesmanId": "user_10",
+          "orderType": "bulk_purchase",
+          "businessUnit": "retail"
+        }
+      }
+    },
+    {
+      "name": "Approval Required Scenario",
+      "description": "High discount request that requires manager approval",
+      "payload": {
+        "crmId": "deal_approval_001",
+        "customer": {
+          "id": "cust_strategic_001",
+          "name": "Strategic Partner Inc",
+          "segment": "medium",
+          "region": "south",
+          "riskRating": "low"
+        },
+        "items": [
+          {
+            "productId": "prod_premium",
+            "description": "Premium Consulting Package",
+            "quantity": 1,
+            "unitPrice": 75000.0,
+            "category": "consulting"
+          }
+        ],
+        "requestedDiscountPercent": 25.0,
+        "metadata": {
+          "salesmanId": "user_05",
+          "reason": "Strategic long-term partnership",
+          "accountExecutive": "exec_001"
+        }
+      }
+    }
+  ],
+  "test_scenarios": [
+    {
+      "scenario": "Auto-Approved Small Discount",
+      "description": "Discount within safe range, no approval needed",
+      "expectedStatus": "approved",
+      "expectedApprovalRequired": false,
+      "expectedMarginImpact": "safe"
+    },
+    {
+      "scenario": "Warning Margin Discount",
+      "description": "Moderate discount with warning but still auto-approved",
+      "expectedStatus": "approved",
+      "expectedApprovalRequired": false,
+      "expectedMarginImpact": "warning"
+    },
+    {
+      "scenario": "Critical Margin - Approval Required",
+      "description": "High discount requiring manager approval",
+      "expectedStatus": "pending_approval",
+      "expectedApprovalRequired": true,
+      "expectedMarginImpact": "critical"
+    },
+    {
+      "scenario": "Volume Discount Auto-Applied",
+      "description": "Large order automatically gets volume discount",
+      "expectedStatus": "approved",
+      "expectedApprovalRequired": false,
+      "expectedMarginImpact": "safe",
+      "rulesApplied": ["Volume Discount"]
+    },
+    {
+      "scenario": "Multiple Rules Applied",
+      "description": "Enterprise customer with multiple discounts",
+      "expectedStatus": "approved",
+      "expectedApprovalRequired": false,
+      "expectedMarginImpact": "safe",
+      "rulesApplied": ["Volume Discount", "Customer Segment Discount", "Category Discount"]
+    }
+  ]
+}

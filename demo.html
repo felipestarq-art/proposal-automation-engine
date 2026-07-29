@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Automation Engine - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .status-bar {
+            background: #f0f0f0;
+            padding: 15px 30px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+        }
+
+        .status-dot.warning {
+            background: #FF9800;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-badge.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.safe {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .api-endpoints {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .api-endpoints h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .endpoint-method {
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .endpoint-path {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .endpoint-desc {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+            font-family: sans-serif;
+        }
+
+        .rules-list {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .rules-list h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .rule-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .rule-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .rule-desc {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .rule-discount {
+            background: #e8eaf6;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .item-input {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .item-input h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .total-section {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .total-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .total-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .status-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .json-display {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        .json-key {
+            color: #9cdcfe;
+        }
+
+        .json-string {
+            color: #ce9178;
+        }
+
+        .json-number {
+            color: #b5cea8;
+        }
+
+        .json-boolean {
+            color: #569cd6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📋 Proposal Automation Engine</h1>
+            <p class="subtitle">Sistema de Automação de Propostas e Orçamentos B2B</p>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span><strong>Status:</strong> Funcionando ✅</span>
+                </div>
+                <div class="status-item">
+                    <span><strong>Versão:</strong> 0.1.0</span>
+                </div>
+                <div class="status-item">
+                    <span><strong>Porta:</strong> 3000 (quando em Docker)</span>
+                </div>
+                <div class="status-item">
+                    <span><strong>Licença:</strong> MIT</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- API Endpoints -->
+        <div class="api-endpoints">
+            <h2>🔌 Endpoints da API</h2>
+            <div class="endpoint">
+                <div class="endpoint-method">GET</div><span class="endpoint-path">/health</span>
+                <div class="endpoint-desc">Verificar saúde da API</div>
+            </div>
+            <div class="endpoint">
+                <div class="endpoint-method">GET</div><span class="endpoint-path">/api/config</span>
+                <div class="endpoint-desc">Obter configuração de política de descontos</div>
+            </div>
+            <div class="endpoint">
+                <div class="endpoint-method">GET</div><span class="endpoint-path">/api/rules</span>
+                <div class="endpoint-desc">Listar todas as regras de desconto</div>
+            </div>
+            <div class="endpoint">
+                <div class="endpoint-method">GET</div><span class="endpoint-path">/api/rules/:ruleId</span>
+                <div class="endpoint-desc">Obter regra específica</div>
+            </div>
+            <div class="endpoint">
+                <div class="endpoint-method">POST</div><span class="endpoint-path">/api/proposals/create</span>
+                <div class="endpoint-desc">Criar proposta e avaliar desconto</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Form -->
+            <div class="card">
+                <h2>📝 Criar Proposta</h2>
+                <form id="proposalForm">
+                    <div class="form-group">
+                        <label>CRM ID da Proposta</label>
+                        <input type="text" id="crmId" value="deal_demo_001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nome do Cliente</label>
+                        <input type="text" id="customerName" value="Empresa XYZ Ltda" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Segmento do Cliente</label>
+                        <select id="customerSegment" required>
+                            <option value="small">Pequena (até 10 funcionários)</option>
+                            <option value="medium" selected>Média (11-50 funcionários)</option>
+                            <option value="large">Grande (51-500 funcionários)</option>
+                            <option value="enterprise">Enterprise (500+ funcionários)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Região</label>
+                        <select id="region" required>
+                            <option value="northeast" selected>Nordeste</option>
+                            <option value="north">Norte</option>
+                            <option value="center">Centro</option>
+                            <option value="south">Sul</option>
+                            <option value="southeast">Sudeste</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descrição do Serviço</label>
+                        <input type="text" id="itemDesc" value="Consultoria Estratégica - 40 horas" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantidade</label>
+                        <input type="number" id="itemQty" value="1" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Preço Unitário (R$)</label>
+                        <input type="number" id="itemPrice" value="5000.00" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="category" required>
+                            <option value="services" selected>Serviços</option>
+                            <option value="products">Produtos</option>
+                            <option value="consulting">Consultoria</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Desconto Solicitado (%)</label>
+                        <input type="number" id="discount" value="10" step="0.1" min="0" max="100" required>
+                    </div>
+
+                    <button type="submit">Avaliar Proposta 🚀</button>
+                </form>
+            </div>
+
+            <!-- Results -->
+            <div class="card">
+                <h2>✨ Resultado da Avaliação</h2>
+                <div id="resultArea" style="display: none;">
+                    <div class="total-section">
+                        <div class="total-label">Valor Total</div>
+                        <div class="total-value" id="totalValue">R$ 0,00</div>
+                    </div>
+
+                    <div class="result">
+                        <h3>Análise de Desconto</h3>
+                        <div class="metric">
+                            <span class="metric-label">Desconto Solicitado:</span>
+                            <span class="metric-value" id="requestedDiscount">0%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Desconto Aplicado:</span>
+                            <span class="metric-value" id="appliedDiscount">0%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Valor do Desconto:</span>
+                            <span class="metric-value" id="discountAmount">R$ 0,00</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Valor Final:</span>
+                            <span class="metric-value" id="finalValue">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="result">
+                        <h3>Impacto na Margem</h3>
+                        <div class="metric">
+                            <span class="metric-label">Classificação:</span>
+                            <div>
+                                <span class="metric-value" id="marginImpact">-</span>
+                                <span class="status-badge" id="marginBadge"></span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Aprovação Necessária:</span>
+                            <span class="metric-value" id="approvalRequired">Não</span>
+                        </div>
+                    </div>
+
+                    <div class="result">
+                        <h3>Regras Aplicadas</h3>
+                        <div id="rulesApplied">
+                            <p style="color: #666;">Nenhuma regra aplicada</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="emptyState" style="text-align: center; color: #999; padding: 40px 0;">
+                    <p style="font-size: 3em; margin-bottom: 10px;">📊</p>
+                    <p>Preencha os dados e clique em "Avaliar Proposta"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discount Rules -->
+        <div class="rules-list">
+            <h2>📋 Regras de Desconto Configuradas</h2>
+            <div class="rule-item">
+                <div class="rule-name">📦 Volume Discount</div>
+                <div class="rule-desc">Desconto automático para pedidos acima de R$ 5.000</div>
+                <span class="rule-discount">2.5%</span>
+            </div>
+            <div class="rule-item">
+                <div class="rule-name">👥 Customer Segment Discount</div>
+                <div class="rule-desc">Desconto para clientes enterprise e large</div>
+                <span class="rule-discount">3%</span>
+            </div>
+            <div class="rule-item">
+                <div class="rule-name">🎯 Category Discount</div>
+                <div class="rule-desc">Desconto para serviços e consultoria</div>
+                <span class="rule-discount">2%</span>
+            </div>
+        </div>
+
+        <!-- Policy Info -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+            <div class="card">
+                <h2>📊 Política de Desconto</h2>
+                <div class="metric">
+                    <span class="metric-label">Margem Padrão:</span>
+                    <span class="metric-value">15%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Margem Mínima:</span>
+                    <span class="metric-value">5%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Desconto Máximo:</span>
+                    <span class="metric-value">30%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Threshold Aprovação:</span>
+                    <span class="metric-value">20%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 Classificação de Impacto</h2>
+                <div style="margin: 20px 0;">
+                    <div style="margin-bottom: 15px;">
+                        <span class="status-badge safe">SAFE</span>
+                        <p style="color: #666; font-size: 0.9em; margin-top: 5px;">Desconto &lt; 5%</p>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <span class="status-badge warning">WARNING</span>
+                        <p style="color: #666; font-size: 0.9em; margin-top: 5px;">Desconto 5-20%</p>
+                    </div>
+                    <div>
+                        <span class="status-badge critical">CRITICAL</span>
+                        <p style="color: #666; font-size: 0.9em; margin-top: 5px;">Desconto &gt; 20%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Discount Engine Simulation
+        class DiscountEngine {
+            constructor() {
+                this.rules = [
+                    {
+                        id: 'rule_volume',
+                        name: 'Volume Discount',
+                        discount: 2.5,
+                        condition: (ctx) => ctx.totalValue >= 5000
+                    },
+                    {
+                        id: 'rule_segment',
+                        name: 'Customer Segment Discount',
+                        discount: 3,
+                        condition: (ctx) => ['large', 'enterprise'].includes(ctx.segment)
+                    },
+                    {
+                        id: 'rule_category',
+                        name: 'Category Discount',
+                        discount: 2,
+                        condition: (ctx) => ['services', 'consulting'].includes(ctx.category)
+                    }
+                ];
+
+                this.policy = {
+                    defaultMargin: 15,
+                    minMargin: 5,
+                    maxDiscount: 30,
+                    adminThreshold: 20
+                };
+            }
+
+            evaluate(data) {
+                const totalValue = data.quantity * data.unitPrice;
+                const requestedDiscount = data.requestedDiscount;
+
+                // Build context
+                const context = {
+                    totalValue,
+                    segment: data.segment,
+                    category: data.category,
+                    region: data.region
+                };
+
+                // Evaluate rules
+                const appliedRules = this.rules
+                    .filter(rule => rule.condition(context))
+                    .map(rule => ({
+                        id: rule.id,
+                        name: rule.name,
+                        discount: rule.discount
+                    }));
+
+                // Calculate max discount from rules
+                const ruleDiscount = appliedRules.reduce((sum, r) => sum + r.discount, 0);
+
+                // Use maximum of rules or requested
+                let finalDiscount = Math.max(ruleDiscount, requestedDiscount);
+
+                // Cap at max discount
+                finalDiscount = Math.min(finalDiscount, this.policy.maxDiscount);
+
+                // Calculate amounts
+                const discountAmount = (totalValue * finalDiscount) / 100;
+                const finalValue = totalValue - discountAmount;
+                const marginPercent = (discountAmount / totalValue) * 100;
+
+                // Classify margin impact
+                let marginImpact = 'safe';
+                if (marginPercent > this.policy.maxDiscount) marginImpact = 'critical';
+                else if (marginPercent > this.policy.defaultMargin) marginImpact = 'warning';
+
+                // Check approval requirement
+                const approvalRequired = finalDiscount > this.policy.adminThreshold;
+
+                return {
+                    totalValue,
+                    requestedDiscount,
+                    appliedDiscount: finalDiscount,
+                    discountAmount,
+                    finalValue,
+                    marginImpact,
+                    approvalRequired,
+                    rulesApplied: appliedRules
+                };
+            }
+        }
+
+        const engine = new DiscountEngine();
+
+        // Form submission
+        document.getElementById('proposalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const data = {
+                crmId: document.getElementById('crmId').value,
+                customerName: document.getElementById('customerName').value,
+                segment: document.getElementById('customerSegment').value,
+                region: document.getElementById('region').value,
+                itemDesc: document.getElementById('itemDesc').value,
+                quantity: parseFloat(document.getElementById('itemQty').value),
+                unitPrice: parseFloat(document.getElementById('itemPrice').value),
+                category: document.getElementById('category').value,
+                requestedDiscount: parseFloat(document.getElementById('discount').value)
+            };
+
+            const result = engine.evaluate(data);
+
+            // Update UI
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultArea').style.display = 'block';
+
+            // Format currency
+            const formatter = new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+
+            document.getElementById('totalValue').textContent = formatter.format(result.totalValue);
+            document.getElementById('requestedDiscount').textContent = result.requestedDiscount.toFixed(2) + '%';
+            document.getElementById('appliedDiscount').textContent = result.appliedDiscount.toFixed(2) + '%';
+            document.getElementById('discountAmount').textContent = formatter.format(result.discountAmount);
+            document.getElementById('finalValue').textContent = formatter.format(result.finalValue);
+            document.getElementById('marginImpact').textContent = result.marginImpact.toUpperCase();
+            document.getElementById('approvalRequired').textContent = result.approvalRequired ? '✅ SIM - Requer aprovação gerencial' : '❌ NÃO - Aprovado automaticamente';
+
+            // Update badge
+            const badge = document.getElementById('marginBadge');
+            badge.textContent = result.marginImpact.toUpperCase();
+            badge.className = 'status-badge ' + result.marginImpact;
+
+            // Rules applied
+            const rulesDiv = document.getElementById('rulesApplied');
+            if (result.rulesApplied.length > 0) {
+                rulesDiv.innerHTML = result.rulesApplied
+                    .map(rule => `
+                        <div style="background: #e8eaf6; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                            <strong>${rule.name}</strong>
+                            <span style="float: right; color: #667eea; font-weight: bold;">+${rule.discount}%</span>
+                        </div>
+                    `)
+                    .join('');
+            } else {
+                rulesDiv.innerHTML = '<p style="color: #666;">Nenhuma regra aplicada automaticamente</p>';
+            }
+
+            // Scroll to results
+            document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Initialize with default values
+        document.getElementById('proposalForm').dispatchEvent(new Event('submit'));
+    </script>
+</body>
+</html>
